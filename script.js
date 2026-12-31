@@ -1,5 +1,5 @@
 /* =========================================================
-   Yuna Reyes — Portfolio interactions
+   Hassif Abdulgafar (Abdul) — Portfolio interactions
    ========================================================= */
 (() => {
   'use strict';
@@ -429,6 +429,47 @@
 
     dialog.addEventListener('close', () => {
       doc.classList.remove('modal-open');
+    });
+  }
+})();
+
+/* =========================================================
+   Light / dark theme toggle
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const doc = document.documentElement;
+  const button = document.getElementById('theme-toggle');
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const DARK_COLOR = '#0A0A0F';
+  const LIGHT_COLOR = '#F6F2EA';
+
+  const applyTheme = (theme) => {
+    const isLight = theme === 'light';
+    if (isLight) {
+      doc.setAttribute('data-theme', 'light');
+    } else {
+      doc.removeAttribute('data-theme');
+    }
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? LIGHT_COLOR : DARK_COLOR);
+    if (button) {
+      const label = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+      button.setAttribute('aria-pressed', String(isLight));
+    }
+  };
+
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) {}
+  applyTheme(saved === 'light' ? 'light' : 'dark');
+
+  if (button) {
+    button.addEventListener('click', () => {
+      const next = doc.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
     });
   }
 })();
