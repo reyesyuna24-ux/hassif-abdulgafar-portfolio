@@ -1,0 +1,37 @@
+name: Import portfolio files
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download the live site files
+        run: |
+          set -euo pipefail
+          base="https://yuna-reyes-portfolio.pages.dev"
+          files="index.html styles.css script.js robots.txt assets/favicon.svg assets/fonts/fonts.css assets/fonts/manrope-normal.woff2 assets/fonts/instrument-serif-normal.woff2 assets/fonts/instrument-serif-italic.woff2 assets/images/yuna-hero.webp assets/images/yuna-about.webp assets/images/og-cover.jpg"
+          for f in $files; do
+            mkdir -p "$(dirname "$f")"
+            curl -fsSL --retry 3 "$base/$f" -o "$f"
+          done
+          printf 'qa/\n*.zip\n.cloud-attachments/\n' > .gitignore
+
+      - name: Commit the files
+        run: |
+          set -euo pipefail
+          git config user.name "Yuna Reyes"
+          git config user.email "yunareyes@users.noreply.github.com"
+          git rm -q .github/workflows/import-site.yml
+          git add -A
+          git commit -m "Add portfolio site files from the live Cloudflare Pages deployment"
+          git push origin HEAD:main
